@@ -29,13 +29,18 @@ class FloodDetectorTest {
 }
 
 class ClassifierTest {
-    @Test fun flagsBankAndLoginMessages() {
-        assertTrue(SensitiveSmsClassifier.isSensitive("Rs 5000 debited from A/c XX1234"))
-        assertTrue(SensitiveSmsClassifier.isSensitive("123456 is your OTP to login to Swiggy"))
+    @Test fun flagsBankMessages() {
+        assertTrue(SensitiveSmsClassifier.isSensitive("VM-HDFCBK", "Rs 5000 debited from A/c XX1234"))
+        assertTrue(SensitiveSmsClassifier.isSensitive("AD-ICICIB", "123456 is your OTP for txn of Rs 500"))
+        assertTrue(SensitiveSmsClassifier.isSensitive("JK-ABCDEF", "Rs 200 credited to a/c XX9876 via UPI"))
     }
 
-    @Test fun ignoresPlainText() {
-        assertFalse(SensitiveSmsClassifier.isSensitive("Happy birthday, see you soon!"))
+    @Test fun ignoresOtpsAndPromosFromOtherServices() {
+        assertFalse(SensitiveSmsClassifier.isSensitive("VM-SWIGGY", "123456 is your OTP to login to Swiggy"))
+        assertFalse(SensitiveSmsClassifier.isSensitive("AX-AMAZON", "Your account password reset code is 4821"))
+        assertFalse(SensitiveSmsClassifier.isSensitive("BP-FLIPKT", "Payment of Rs 499 received. Pay with UPI next time!"))
+        assertFalse(SensitiveSmsClassifier.isSensitive("VK-SWIGGY", "Rs 50 cashback credited to your wallet"))
+        assertFalse(SensitiveSmsClassifier.isSensitive("+919999999999", "Happy birthday, see you soon!"))
     }
 
     @Test fun allowListMatchesCaseInsensitiveSubstring() {

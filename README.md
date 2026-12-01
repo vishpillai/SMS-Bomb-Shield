@@ -9,7 +9,7 @@ An Android app that detects **call and SMS bombing** (floods of OTPs and spam ca
 - **Flood detection:** 10+ calls or SMS from non-contacts within 5 minutes turns on Bomb Mode.
 - **Bomb Mode:** rejects calls from non-contacts and dismisses SMS-app notifications. Messages still land in your inbox. It auto-expires after 30 minutes, or you can turn it on and off by hand.
 - **Trusted senders:** an allow-list (for example your bank's sender ID `HDFCBK`) is never counted or silenced.
-- **Fraud alert:** a bank/UPI/login-style SMS during a flood raises a high-priority warning, since floods are sometimes cover for an account takeover.
+- **Fraud alert:** a bank/UPI-style SMS (bank names, debits/credits on an account, banking terms) during a flood raises a high-priority warning, since floods are sometimes cover for an account takeover. Ordinary OTPs from other apps are not flagged.
 - **Evidence log:** export a CSV (time, type, sender; no message text) for a complaint.
 - **Reporting shortcuts (India):** prefilled SMS to 1909, [Sanchar Saathi](https://sancharsaathi.gov.in), [cybercrime.gov.in](https://cybercrime.gov.in) and the 1930 helpline.
 
@@ -21,7 +21,7 @@ Google Play Protect blocks sideloaded apps that ask for SMS or notification acce
 2. Open the APK from a **file manager** (not from inside a chat app) and install.
 3. Turn Play Protect scanning back on.
 
-Then open the app and grant the three items on the Shield tab: permissions, the call-screening role, and notification access. If Android says "Restricted setting", use Settings → Apps → SMS Bomb Shield → ⋮ → *Allow restricted settings*.
+Then open the app. It asks to become your default **caller ID & spam app** (needed to reject calls); accept it, then grant the other two items on the Shield tab: permissions and notification access. If Android says "Restricted setting", use Settings → Apps → SMS Bomb Shield → ⋮ → *Allow restricted settings*.
 
 The release notes list the SHA-256 of the APK so you can verify your download. Prefer to build it yourself? See below.
 

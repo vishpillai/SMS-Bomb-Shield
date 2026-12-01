@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -28,6 +29,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -74,6 +76,32 @@ fun ShieldApp() {
 
     var tab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Shield", "Log", "Report")
+
+    val roleManager = context.getSystemService(RoleManager::class.java)
+    val roleHeld = roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+    var promptDismissed by remember { mutableStateOf(false) }
+    val roleLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { refresh() }
+    if (!roleHeld && !promptDismissed && roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) {
+        AlertDialog(
+            onDismissRequest = { promptDismissed = true },
+            title = { Text("Make SMS Bomb Shield your default caller ID & spam app") },
+            text = {
+                Text(
+                    "Without this, the app cannot screen or reject calls during a flood. " +
+                        "Android will ask you to confirm.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    promptDismissed = true
+                    roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
+                }) { Text("Set as default") }
+            },
+            dismissButton = { TextButton(onClick = { promptDismissed = true }) { Text("Not now") } },
+        )
+    }
 
     Scaffold { padding ->
         Column(Modifier.padding(padding)) {
@@ -260,7 +288,7 @@ private fun LogTab(events: List<BombEvent>) {
                         val tag = buildString {
                             append(if (e.type == EventType.CALL) "CALL" else "SMS")
                             if (e.suppressed) append(" · suppressed")
-                            if (e.sensitive) append(" · bank/login")
+                            if (e.sensitive) append(" · bank")
                         }
                         Text("${e.sender}  —  $tag", style = MaterialTheme.typography.titleSmall)
                         Text(fmt.format(Date(e.timestamp)), style = MaterialTheme.typography.bodySmall)

@@ -19,7 +19,7 @@ object Notifier {
     )
 
     fun fraudAlert(context: Context, sender: String) = post(
-        context, ID_FRAUD, "Bank or login message during a flood",
+        context, ID_FRAUD, "Bank message during a flood",
         "$sender sent a sensitive message while you are being flooded. " +
             "If you did not start this, someone may be trying to take over an account. Do not share any OTP.",
     )

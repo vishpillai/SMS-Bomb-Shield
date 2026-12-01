@@ -21,7 +21,7 @@ class ShieldEngine(private val context: Context) {
         if (ContactChecker.isContact(context, sender)) return
 
         val wasActive = prefs.isBombActive(now)
-        val sensitive = SensitiveSmsClassifier.isSensitive(body)
+        val sensitive = SensitiveSmsClassifier.isSensitive(sender, body)
         dao.insert(BombEvent(0, now, EventType.SMS, sender, body.take(MAX_BODY), sensitive, wasActive))
 
         val active = evaluateFlood(now)
