@@ -157,6 +157,7 @@ private fun ShieldTab(prefs: ShieldPrefs, now: Long, version: Int, refresh: () -
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Card(
+            modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
                 containerColor = if (active) MaterialTheme.colorScheme.errorContainer
                 else MaterialTheme.colorScheme.secondaryContainer,
