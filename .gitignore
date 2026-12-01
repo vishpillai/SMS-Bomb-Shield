@@ -1,0 +1,14 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+.tools/
+keystore/
+keystore.properties
+SMS-Bomb-Shield.apk
