@@ -50,8 +50,12 @@ object EvidenceExporter {
         }
     }
 
+    /** Neutralises spreadsheet formulas, but leaves ordinary phone numbers like +91... untouched. */
     private fun csv(value: String): String {
-        val safe = if (value.firstOrNull() in listOf('=', '+', '-', '@')) "'$value" else value
+        val first = value.firstOrNull()
+        val risky = first != null &&
+            (first in "=@\t\r" || (first in "+-" && value.getOrNull(1)?.isDigit() != true))
+        val safe = if (risky) "'$value" else value
         return "\"" + safe.replace("\"", "\"\"") + "\""
     }
 }
