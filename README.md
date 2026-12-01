@@ -22,7 +22,7 @@ Google Play Protect blocks sideloaded apps that ask for SMS or notification acce
 2. Open the APK from a **file manager** (not from inside a chat app) and install.
 3. Turn Play Protect scanning back on.
 
-Then open the app. It asks to become your default **caller ID & spam app** (needed to reject calls); accept it, then grant the other two items on the Shield tab: permissions and notification access. If Android says "Restricted setting", use Settings → Apps → SMS Bomb Shield → ⋮ → *Allow restricted settings*.
+Then open the app. It asks how to reject calls. Only one app can be the default caller ID & spam app, and on most phones that is Truecaller. Choose **Keep Truecaller** (phone permissions; calls with a hidden number cannot be rejected this way) or **Make default** (replaces Truecaller's caller ID). Then grant the remaining items on the Shield tab: SMS/contacts/notification permissions and notification access. If Android says "Restricted setting", use Settings → Apps → SMS Bomb Shield → ⋮ → *Allow restricted settings*.
 
 The release notes list the SHA-256 of the APK so you can verify your download. Prefer to build it yourself? See below.
 
@@ -32,7 +32,7 @@ The release notes list the SHA-256 of the APK so you can verify your download. P
 | `RECEIVE_SMS` | Count incoming SMS to detect a flood |
 | `READ_CONTACTS` | Never block or count people in your contacts |
 | `POST_NOTIFICATIONS` | Show Bomb Mode and fraud alerts |
-| Call-screening role | Reject calls from non-contacts during a flood |
+| Call-screening role *or* `READ_PHONE_STATE`, `READ_CALL_LOG`, `ANSWER_PHONE_CALLS` | Reject calls from non-contacts during a flood. Use the phone permissions to **keep Truecaller** as your caller ID app; use the role to replace it |
 | Notification access | Dismiss SMS-app notifications during a flood |
 
 The app has **no internet permission**. SMS text is kept in a local database on the device and is never exported. See [PRIVACY.md](PRIVACY.md).

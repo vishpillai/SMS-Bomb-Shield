@@ -49,6 +49,7 @@ import app.smsbombshield.core.ShieldPrefs
 import app.smsbombshield.data.AppDatabase
 import app.smsbombshield.data.BombEvent
 import app.smsbombshield.data.EventType
+import app.smsbombshield.system.CallSetup
 import app.smsbombshield.system.EvidenceExporter
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -78,28 +79,53 @@ fun ShieldApp() {
     val tabs = listOf("Shield", "Log", "Report")
 
     val roleManager = context.getSystemService(RoleManager::class.java)
-    val roleHeld = roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
     var promptDismissed by remember { mutableStateOf(false) }
     val roleLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
     ) { refresh() }
-    if (!roleHeld && !promptDismissed && roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) {
+    val phonePermsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { refresh() }
+    val callConfigured = CallSetup.isConfigured(context)
+    if (!callConfigured && !promptDismissed) {
+        val truecaller = remember { CallSetup.isTruecallerInstalled(context) }
         AlertDialog(
             onDismissRequest = { promptDismissed = true },
-            title = { Text("Make SMS Bomb Shield your default caller ID & spam app") },
+            title = { Text("Set up call rejection") },
             text = {
-                Text(
-                    "Without this, the app cannot screen or reject calls during a flood. " +
-                        "Android will ask you to confirm.",
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        if (truecaller) {
+                            "Truecaller is installed, and it probably holds the default caller ID & spam role. " +
+                                "Only one app can. Choose how SMS Bomb Shield should reject calls during a flood."
+                        } else {
+                            "SMS Bomb Shield needs to be your default caller ID & spam app, or have phone " +
+                                "permissions, to reject calls during a flood."
+                        },
+                    )
+                    Text("• Keep Truecaller: uses phone permissions. Truecaller stays as your caller ID app.")
+                    Text("• Make default: SMS Bomb Shield replaces Truecaller's caller ID.")
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
                     promptDismissed = true
-                    roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
-                }) { Text("Set as default") }
+                    phonePermsLauncher.launch(CallSetup.PHONE_PERMISSIONS)
+                }) { Text(if (truecaller) "Keep Truecaller" else "Use phone permissions") }
             },
-            dismissButton = { TextButton(onClick = { promptDismissed = true }) { Text("Not now") } },
+            dismissButton = {
+                Row {
+                    if (roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) {
+                        TextButton(onClick = {
+                            promptDismissed = true
+                            roleLauncher.launch(
+                                roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING),
+                            )
+                        }) { Text("Make default") }
+                    }
+                    TextButton(onClick = { promptDismissed = true }) { Text("Not now") }
+                }
+            },
         )
     }
 
@@ -236,6 +262,10 @@ private fun SetupCard(now: Long, refresh: () -> Unit) {
     }
     val roleManager = context.getSystemService(RoleManager::class.java)
     val roleOk = roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+    val phoneOk = now > 0 && CallSetup.hasPhonePermissions(context)
+    val phonePermsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { refresh() }
     val listenerOk = NotificationManagerCompat.getEnabledListenerPackages(context)
         .contains(context.packageName)
 
@@ -245,7 +275,10 @@ private fun SetupCard(now: Long, refresh: () -> Unit) {
             SetupRow("SMS, contacts and notification permissions", permsOk) {
                 permsLauncher.launch(perms)
             }
-            SetupRow("Call screening (reject unknown calls)", roleOk) {
+            SetupRow("Reject calls via phone permissions (keeps Truecaller)", phoneOk) {
+                phonePermsLauncher.launch(CallSetup.PHONE_PERMISSIONS)
+            }
+            SetupRow("…or as default caller ID app (replaces Truecaller). Either one is enough.", roleOk) {
                 if (roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) {
                     roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
                 }
