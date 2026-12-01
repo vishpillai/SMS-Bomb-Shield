@@ -28,6 +28,21 @@ class FloodDetectorTest {
     }
 }
 
+class KnownBanksTest {
+    @Test fun recognisesBankHeaders() {
+        listOf("VM-HDFCBK", "AD-ICICIB-S", "JD-SBIINB", "AX-AXISBK", "VK-KOTAKB-T", "CP-PNBSMS", "SBIUPI")
+            .forEach { assertTrue(it, KnownBanks.isBankSender(it)) }
+    }
+
+    @Test fun rejectsEverythingElse() {
+        // Senders seen in a real flood, plus spoof attempts that only mention a bank.
+        listOf(
+            "JK-BIGBKT-S", "CP-BLSTN-S", "VM-MESHOT-S", "AX-ALNLGN-T", "JD-LSMEAT-S", "CP-RCLABL-S",
+            "TX-MSILAS-S", "VM-APNAEM-T", "JX-BHLOTP-S", "+919876543210", "HDFC Bank", "BOBBLE", "",
+        ).forEach { assertFalse(it, KnownBanks.isBankSender(it)) }
+    }
+}
+
 class ClassifierTest {
     @Test fun flagsBankMessages() {
         assertTrue(SensitiveSmsClassifier.isSensitive("VM-HDFCBK", "Rs 5000 debited from A/c XX1234"))

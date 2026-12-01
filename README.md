@@ -8,8 +8,9 @@ An Android app that detects **call and SMS bombing** (floods of OTPs and spam ca
 ## Features
 - **Flood detection:** 10+ calls or SMS from non-contacts within 5 minutes turns on Bomb Mode.
 - **Bomb Mode:** rejects calls from non-contacts and dismisses SMS-app notifications. Messages still land in your inbox. It auto-expires after 30 minutes, or you can turn it on and off by hand.
-- **Trusted senders:** an allow-list (for example your bank's sender ID `HDFCBK`) is never counted or silenced.
-- **Fraud alert:** a bank/UPI-style SMS (bank names, debits/credits on an account, banking terms) during a flood raises a high-priority warning, since floods are sometimes cover for an account takeover. Ordinary OTPs from other apps are not flagged.
+- **Bank OTPs always allowed:** messages from known Indian bank sender IDs (HDFC, ICICI, SBI, Axis, Kotak, PNB and more) are never counted, silenced or hidden, even during Bomb Mode. Every other sender's OTPs are silenced.
+- **Trusted senders:** add your own allow-list entries (for example another bank or service you rely on).
+- **Fraud alert:** a message from a *non*-bank sender that talks like a bank (bank names, debits/credits on an account, banking terms) during a flood raises a high-priority warning. This can indicate phishing. Ordinary OTPs from other apps are not flagged.
 - **Evidence log:** export a CSV (time, type, sender; no message text) for a complaint.
 - **Reporting shortcuts (India):** prefilled SMS to 1909, [Sanchar Saathi](https://sancharsaathi.gov.in), [cybercrime.gov.in](https://cybercrime.gov.in) and the 1930 helpline.
 

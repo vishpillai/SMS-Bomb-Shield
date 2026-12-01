@@ -4,6 +4,7 @@ import android.content.Context
 import app.smsbombshield.core.AllowList
 import app.smsbombshield.core.FloodConfig
 import app.smsbombshield.core.FloodDetector
+import app.smsbombshield.core.KnownBanks
 import app.smsbombshield.core.Sample
 import app.smsbombshield.core.SensitiveSmsClassifier
 import app.smsbombshield.core.ShieldPrefs
@@ -17,6 +18,8 @@ class ShieldEngine(private val context: Context) {
     private val dao = AppDatabase.get(context).events()
 
     suspend fun onSms(sender: String, body: String, now: Long = System.currentTimeMillis()) {
+        // Known bank headers always pass through: never counted, never silenced.
+        if (KnownBanks.isBankSender(sender)) return
         if (AllowList.matches(sender, prefs.allowList)) return
         if (ContactChecker.isContact(context, sender)) return
 

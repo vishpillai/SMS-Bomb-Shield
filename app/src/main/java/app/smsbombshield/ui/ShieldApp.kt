@@ -168,8 +168,8 @@ private fun ShieldTab(prefs: ShieldPrefs, now: Long, version: Int, refresh: () -
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Trusted senders", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Messages or calls matching these (for example your bank's sender ID such as HDFCBK) " +
-                        "are never counted or silenced.",
+                    "Known bank sender IDs (HDFC, ICICI, SBI, Axis, Kotak and others) are always allowed, " +
+                        "even in Bomb Mode. Add other senders here; they are never counted or silenced.",
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
